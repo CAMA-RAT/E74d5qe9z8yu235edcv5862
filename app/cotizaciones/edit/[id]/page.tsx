@@ -98,8 +98,8 @@ export default function EditCotizacionPage() {
   return (
     <FormProvider {...methods}>
       <form onSubmit={(e) => e.preventDefault()}>
-        <main className="min-h-screen bg-slate-100 p-4 font-sans print:p-0 print:bg-white text-slate-800">
-        <div className="max-w-4xl mx-auto space-y-6 print:m-0 print:max-w-none print:w-full">
+        <main className="min-h-screen bg-slate-100 p-4 font-sans print:p-0 print:m-0 print:bg-white text-slate-800">
+        <div className="max-w-4xl mx-auto space-y-6 print:p-0 print:m-0 print:max-w-none print:w-full">
           <div className="print:hidden">
             <CotizacionHeader userRole={userRole} />
             <div className="bg-white p-6 shadow-2xl rounded-b-xl border border-gray-200">
@@ -140,7 +140,7 @@ export default function EditCotizacionPage() {
                   className={`flex items-center gap-2 bg-[#8cc63f] text-white px-6 py-3 rounded-lg font-bold hover:bg-[#7ab135] transition-colors shadow w-full sm:w-auto justify-center ${isSubmitting ? 'opacity-70 cursor-not-allowed' : ''}`}
                 >
                   <i className={`fas ${isSubmitting ? 'fa-spinner fa-spin' : 'fa-save'}`}></i>
-                  {isSubmitting ? 'Actualizando...' : 'Guardar Cambios (Nube)'}
+                  {isSubmitting ? 'Actualizando...' : 'Guardar'}
                 </button>
               </div>
             </div>

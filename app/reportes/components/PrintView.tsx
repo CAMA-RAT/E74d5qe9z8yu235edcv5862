@@ -22,7 +22,7 @@ export function PrintView() {
     .replace('de 10', 'de Octubre').replace('de 11', 'de Noviembre').replace('de 12', 'de Diciembre');
 
   return (
-    <div className="hidden print:block print:w-full print:bg-white text-black font-sans">
+    <div className="hidden print:block print:w-full print:bg-white text-black print:text-black font-sans">
 
       {/* ENCABEZADO A DOS COLUMNAS */}
       <div className="flex justify-between items-start mb-6 border-b-[3px] pb-4" style={{ borderColor: BRAND.blue }}>
@@ -68,7 +68,7 @@ export function PrintView() {
             <th className="border border-black p-2 bg-gray-100 w-[50%] text-center uppercase font-bold text-xs" style={{ color: BRAND.blue }}>Descripción</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody className="text-black print:text-black">
           {activities.map((activity, index) => (
             <React.Fragment key={activity.id}>
               {(!activity.images || activity.images.length === 0) ? (

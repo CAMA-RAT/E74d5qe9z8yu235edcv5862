@@ -18,18 +18,12 @@ export default async function CotizacionesListPage() {
             </p>
           </div>
           
-          <div className="flex items-center gap-3">
-            <Link 
-              href="/cotizaciones"
-              className="px-4 py-2 bg-slate-100 text-slate-700 font-bold rounded shadow-sm hover:bg-slate-200 transition-all text-sm"
-            >
-              Ir a Generador
-            </Link>
+          <div className="flex items-center gap-3 flex-wrap justify-end">
             {/* Ocultamos el botón de crear si es reportero */}
             {role !== 'reportero' && (
               <Link 
                 href="/cotizaciones"
-                className="px-6 py-2 bg-[#2bb6b1] text-white font-bold rounded shadow hover:-translate-y-0.5 transition-all text-sm"
+                className="px-6 py-2 bg-[#2bb6b1] text-white font-bold rounded shadow hover:-translate-y-0.5 transition-all text-sm whitespace-nowrap"
               >
                 Nueva Cotización
               </Link>
