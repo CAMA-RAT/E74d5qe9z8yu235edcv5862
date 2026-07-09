@@ -2,6 +2,7 @@
 
 import { createClient } from '@/utils/supabase/server';
 import { revalidatePath } from 'next/cache';
+import { CotizacionFormData } from '../../schema/cotizacionSchema';
 
 export async function getUserRole() {
   const supabase = await createClient();
@@ -83,8 +84,6 @@ export async function getNextFolio(fecha: string) {
 
   return `${fecha}-#${maxNum + 1}`;
 }
-
-import { CotizacionFormData } from '../../schema/cotizacionSchema';
 
 export async function saveCotizacion(payload: CotizacionFormData) {
   const supabase = await createClient();
