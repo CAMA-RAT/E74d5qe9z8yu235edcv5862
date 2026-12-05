@@ -6,6 +6,17 @@ const BLOCKED_EMAILS = ['asisttup@gmail.com'];
 // Rutas protegidas que los usuarios bloqueados no pueden ver
 const RESTRICTED_PATHS = ['/cotizaciones'];
 
+function createRedirectWithCookies(
+  url: Parameters<typeof NextResponse.redirect>[0],
+  source: NextResponse
+) {
+  const redirectResponse = NextResponse.redirect(url)
+  source.cookies.getAll().forEach((cookie) => {
+    redirectResponse.cookies.set(cookie)
+  })
+  return redirectResponse
+}
+
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
     request,
@@ -14,6 +25,15 @@ export async function updateSession(request: NextRequest) {
   const pathname = request.nextUrl.pathname
   const isAuthRoute = pathname.startsWith('/login') || pathname.startsWith('/auth')
   const isDeniedRoute = pathname.startsWith('/acceso-denegado')
+  const hadAuthCookies = request.cookies
+    .getAll()
+    .some(
+      (c) =>
+        c.name.startsWith('sb-') &&
+        c.name.includes('-auth-token') &&
+        !c.name.endsWith('-code-verifier') &&
+        c.value.length > 0
+    )
 
   try {
     const supabase = createServerClient(
@@ -46,21 +66,21 @@ export async function updateSession(request: NextRequest) {
     if (!user && !isAuthRoute && !isDeniedRoute) {
       const url = request.nextUrl.clone()
       url.pathname = '/login'
-      const hadAuthCookies = request.cookies.getAll().some((c) => c.name.startsWith('sb-'))
-      if (hadAuthCookies || authError) {
+      const isSessionMissingOnly = authError?.name === 'AuthSessionMissingError'
+      if (hadAuthCookies || (authError && !isSessionMissingOnly)) {
         url.searchParams.set(
           'error',
           'Tu sesión expiró. Inicia sesión de nuevo (tus borradores locales están a salvo).'
         )
       }
-      return NextResponse.redirect(url)
+      return createRedirectWithCookies(url, supabaseResponse)
     }
 
     if (user && isAuthRoute) {
       const url = request.nextUrl.clone()
       url.pathname = '/'
       url.searchParams.delete('error')
-      return NextResponse.redirect(url)
+      return createRedirectWithCookies(url, supabaseResponse)
     }
 
     // Bloquear acceso por email a rutas restringidas
@@ -69,13 +89,12 @@ export async function updateSession(request: NextRequest) {
       if (isRestrictedPath) {
         const url = request.nextUrl.clone()
         url.pathname = '/acceso-denegado'
-        return NextResponse.redirect(url)
+        return createRedirectWithCookies(url, supabaseResponse)
       }
     }
   } catch (e) {
     console.error('Middleware auth error:', e)
     // Si no existen cookies de sesión de Supabase en absoluto, no fallar abierto: redirigir a /login
-    const hadAuthCookies = request.cookies.getAll().some((c) => c.name.startsWith('sb-'))
     if (!hadAuthCookies && !isAuthRoute && !isDeniedRoute) {
       const url = request.nextUrl.clone()
       url.pathname = '/login'
